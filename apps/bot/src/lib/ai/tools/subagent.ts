@@ -15,6 +15,7 @@ import type { KytoBot } from '@/harness/bot';
 import type { ThreadHandle } from '@/harness/thread';
 import type { Message, StreamChunk } from '@/harness/types';
 import { createCompactionReporter } from '@/lib/agent/compaction-card';
+import { sealText } from '@/lib/agent/mentions';
 import { requestHints } from '@/lib/ai/hints';
 import { renderStream } from '@/lib/ai/stream';
 import { stripToolComplaints } from '@/lib/ai/stream/tool-complaints';
@@ -307,7 +308,7 @@ export function runSubagentTool({
           // decorates it, and there is no icon override.
           // Who it works for, where, and when: it has no clock and no thread
           // of its own. In the prompt, not the system prompt, which is cached.
-          const briefed = `[Asked by ${message.author.fullName ?? message.author.userName} (<@${message.author.userId}>) in thread ${thread.id}, at ${new Date().toISOString()}]\n\n${task}`;
+          const briefed = `[Asked by ${sealText(message.author.fullName ?? message.author.userName)} (<@${message.author.userId}>) in thread ${thread.id}, at ${new Date().toISOString()}]\n\n${task}`;
           const cardLabel = label ? `kyto subagent ${label}` : 'kyto subagent';
 
           let close: (() => Promise<void>) | undefined;

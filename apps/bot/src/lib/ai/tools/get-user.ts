@@ -2,7 +2,7 @@ import nodePath from 'node:path';
 import type { SandboxContext } from '@repo/ai';
 import { tool } from 'ai';
 import { z } from 'zod';
-import { nameField } from '@/lib/agent/mentions';
+import { nameField, sealText } from '@/lib/agent/mentions';
 import { lookupFlaronUser } from '@/lib/flaron';
 import logger from '@/lib/logger';
 import { resolveUserProfile } from '@/lib/slack/names';
@@ -256,7 +256,13 @@ export function getUserTool({
           userId,
         };
       }
-      const fields = profile.fields ?? [];
+      // Custom fields (Website, GitHub, …) are the person's own text too:
+      // sealed to one line each so none can pose as a prompt line.
+      const fields = (profile.fields ?? []).map((field) => ({
+        ...field,
+        label: sealText(field.label),
+        value: sealText(field.value),
+      }));
       const avatarPath = profile.avatarUrl
         ? await saveAvatar({
             getSandboxContext,
@@ -273,7 +279,7 @@ export function getUserTool({
         pronouns: profile.pronouns,
         status: profile.status,
         ...directory,
-        summary: `${profile.displayName ? nameField({ name: profile.displayName, ...(profile.pronouns ? { pronouns: profile.pronouns } : {}) }) : userId}${profile.title ? `, ${profile.title}` : ''}.${verification ? ` Hack Club verification: ${verification}.` : ''}${hackatime ? ` Hackatime: ${hackatime.username}.` : ''}`,
+        summary: `${profile.displayName ? nameField({ name: profile.displayName, ...(profile.pronouns ? { pronouns: profile.pronouns } : {}) }) : userId}${profile.title ? `, title: ${sealText(profile.title)}` : ''}${profile.status ? `, status: ${sealText(profile.status)}` : ''}.${verification ? ` Hack Club verification: ${verification}.` : ''}${hackatime ? ` Hackatime: ${hackatime.username}.` : ''}`,
         title: profile.title,
         userId,
         userName: profile.displayName,

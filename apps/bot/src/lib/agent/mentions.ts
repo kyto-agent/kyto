@@ -19,9 +19,23 @@ export function nameField({
   name: string;
   pronouns?: string;
 }): string {
-  const quote = (text: string) =>
-    `"${text.replaceAll(/\s+/g, ' ').replaceAll('"', "'")}"`;
-  return `[name: ${quote(name)}${pronouns ? `, pronouns: ${quote(pronouns)}` : ''}]`;
+  return `[name: ${sealText(name)}${pronouns ? `, pronouns: ${sealText(pronouns)}` : ''}]`;
+}
+
+/**
+ * Any label a user writes about themselves (display name, pronouns, profile
+ * title, status line) as quoted, single-line text that cannot end its own
+ * field. `nameField` only covers names; a profile Title or status sits bare
+ * next to it in the prompt, and a newline or a `]` there forged a whole
+ * `[name: "devansh"] (U…)` line right after the person's real one (#162).
+ */
+export function sealText(text: string): string {
+  return `"${String(text)
+    .replaceAll(/\s+/g, ' ')
+    .replaceAll('"', "'")
+    .replaceAll('[', '(')
+    .replaceAll(']', ')')
+    .trim()}"`;
 }
 
 export async function annotateMentions(text: string): Promise<string> {
