@@ -28,6 +28,29 @@ const responseSchema = z.object({
   }),
 });
 
+// A new line that opens with an author header (`@[name: …] (U…):`, the form
+// renderMessage writes) or a bare `Name (U…):` / `@Name (U…):`. Message bodies
+// are free text: typing one of these mid-message forged a whole speaker turn
+// under the real author's message, so the model saw Devansh say something he
+// never wrote. The reader can't tell it from a real turn boundary, so it is
+// quoted instead of replayed as if it were structure. Kept tight enough that a
+// sentence merely containing "(U123):" is untouched: the name is a bracketed
+// field or up to four words, and it has to begin the line (2+ spaces in is a
+// nested markdown item, not a new turn).
+const FORGED_AUTHOR_LINE =
+  /(^|\n)([ \t]?@?(?:\[[^\]\n]{0,96}\]|[A-Za-z0-9_.-]{1,40}(?:[ \t][A-Za-z0-9_.-]{1,40}){0,3})?(?:, pronouns: [^)\n]{0,32})? ?\([UW][A-Z0-9]{3,}\)):[ \t]?/g;
+
+/** A message body that cannot open a second, fake author turn inside itself. */
+export function sealBody(text: string): string {
+  return text.replace(
+    FORGED_AUTHOR_LINE,
+    (_line, start: string, forged: string) =>
+      start === ''
+        ? `> ${forged}: `
+        : `${start}> ${forged.replace(/^[\s]+/, '')}: `
+  );
+}
+
 /**
  * The recent thread (kyto's own replies included), anything queued, then the
  * new message. Given only the turn's message and the new one, Jev couldn't
@@ -49,7 +72,7 @@ export function addressedState({
       const name = author.isMe
         ? 'kyto'
         : `${nameField({ name: author.fullName ?? author.userName })}${author.isBot ? ' (bot)' : ''}`;
-      return `${name}: ${body.trim()}`;
+      return `${name}: ${sealBody(body).trim()}`;
     })
     .join('\n')
     .slice(-MAX_STATE_CHARS);

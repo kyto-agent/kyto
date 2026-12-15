@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { mrkdwnToMarkdown } from '@/harness/markdown';
 import type { ThreadHandle as Thread } from '@/harness/thread';
 import type { Message } from '@/harness/types';
+import { sealBody } from '@/lib/agent/addressed';
 import { compactOverflow, loadThreadSummary } from '@/lib/agent/compaction';
 import {
   COMPACT_AT_TOKENS,
@@ -159,8 +160,10 @@ async function renderDeleted({
   row: MessageRevision;
   rows: MessageRevision[];
 }): Promise<string> {
-  const line = mrkdwnToMarkdown(
-    await annotateMentions(`<@${row.userId}> (${row.userId}): ${row.text}`)
+  const line = sealBody(
+    mrkdwnToMarkdown(
+      await annotateMentions(`<@${row.userId}> (${row.userId}): ${row.text}`)
+    )
   );
   return `[deleted by its author] ${line}${earlierVersions(rows)}`;
 }
@@ -213,8 +216,10 @@ const isPlanCard = (message: Message) =>
 async function renderMessage(message: Message): Promise<string> {
   const slackText = rawSlackText(message);
   const text = slackText
-    ? mrkdwnToMarkdown(await annotateMentions(withoutFlags(slackText)))
-    : withoutFlags(message.text);
+    ? sealBody(
+        mrkdwnToMarkdown(await annotateMentions(withoutFlags(slackText)))
+      )
+    : sealBody(withoutFlags(message.text));
   // Only the current message's files reach the sandbox, so "the screenshot
   // above" had no handle at all; the id is what getFile takes.
   const files = message.attachments
