@@ -20,6 +20,7 @@ what kyto persists about a conversation is derived text, and it is bounded.
 | `thread_summaries` | The compacted digest of the part of a thread that no longer fits in the replay window, with how far it has been folded in. Kept ~30 days. |
 | `thread_sandboxes` | Which E2B sandbox belongs to which thread, and when it was last touched — how a paused sandbox is found again next turn, and how the reaper knows what is idle. |
 | `sandbox_sessions` | Legacy sandbox lifecycle rows from before per-thread persistence. |
+| `channel_echoes` | Parrot mode: the one fixed line a channel answers every message with, posted with no model turn (docs/runtime/bot.md). Erased when the owner turns it off. |
 
 Both `thread_thinking` and `thread_summaries` can paraphrase what people said,
 which is why they expire and why a user can erase their own.

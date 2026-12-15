@@ -10,6 +10,7 @@ import {
 } from '@/lib/agent/inflight';
 import { startThreadWakes } from '@/lib/agent/wakes';
 import { buildAllowlist } from '@/lib/allowed-users';
+import { loadChannelEchoes } from '@/lib/channel-echo';
 import { slack, userBot } from '@/lib/chat';
 import { loadCodeChannels } from '@/lib/code-channels';
 import { startDebugSnapshotReaper } from '@/lib/debug-snapshot';
@@ -105,6 +106,7 @@ try {
   await buildAllowlist();
   // Before the socket opens: native code channels shape how a message is built.
   await loadCodeChannels();
+  await loadChannelEchoes();
   await bot.initialize();
   // After the app's: it resolves the account id this connection's pings use.
   // A failure here must not take the app down with it.

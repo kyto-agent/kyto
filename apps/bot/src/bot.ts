@@ -12,6 +12,7 @@ import {
   MAX_BOT_TURNS_IN_A_ROW,
   noteHumanMessage,
 } from '@/lib/bot-pings';
+import { echoInChannel, runParrotCommand } from '@/lib/channel-echo';
 import { bot, slack, userBot } from '@/lib/chat';
 import {
   enableCodeChannel,
@@ -476,6 +477,16 @@ async function answerThreadMessage({
       return;
     }
   }
+  // Parrot mode (lib/channel-echo): a channel the owner switched to one fixed
+  // line under every message, with no model turn. Before the subscription
+  // gates below, because the messages it exists for are exactly the ones kyto
+  // would otherwise ignore.
+  if (
+    !asUserAccount &&
+    (await echoInChannel({ channelId: channel, message, thread }))
+  ) {
+    return;
+  }
   // Pinging the OTHER kyto is talking to it, not to this one — both
   // connections see the message, and the pinged one answers it.
   const otherId = asUserAccount ? slack.botUserId : slack.userAccountId;
@@ -589,6 +600,15 @@ bot.onSlashCommand(async ({ channelId, command, text, triggerId, userId }) => {
       args: rest,
       channelId,
       triggerId,
+      userId,
+    });
+  }
+  // `/kyto parrot [text|off]`: the fixed reply this channel answers every
+  // message with, and no model turn (lib/channel-echo).
+  if (action === 'parrot') {
+    return await runParrotCommand({
+      channelId,
+      text: text.trim().replace(/^parrot\s*/i, ''),
       userId,
     });
   }

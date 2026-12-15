@@ -39,7 +39,8 @@ it pulls earlier history on purpose, with `searchSlack`, when it needs it.
 - Messages from bots, and from kyto itself, are ignored.
 - **Kyto never speaks unsolicited.** There is no channel-join greeting: it once
   auto-joined a post-restricted channel, greeted it where normal members cannot
-  post, and was banned.
+  post, and was banned. The one deliberate exception is a channel's **parrot
+  mode** (below), which the owner switches on by hand.
 
 ## Commands
 
@@ -53,6 +54,20 @@ no model turn, and no interference with a turn already running.
 | `!stop` | Stops the turn currently running in this thread. |
 
 `!` is the only prefix, and an unknown `!word` falls through to a normal turn.
+
+### Parrot mode
+
+`/kyto parrot :threadparrot:` — run in the channel, owner only — makes kyto
+answer **every** message there with that one line, posted as a threaded reply,
+with **no model turn**: the harness posts it itself (`lib/channel-echo.ts`, one
+`channel_echoes` row per channel, loaded once at boot). Bare `/kyto parrot`
+shows the current line; `/kyto parrot off` clears it.
+
+It reuses the ignore rules above instead of inventing new ones. A message kyto
+stays silent about (`##`, `<>`, a group ping, a bot) gets nothing, and a message
+that **@mentions** kyto is a question, so it gets a real turn — otherwise the
+channel could never ask kyto anything again. A code channel is never a parrot
+channel: it already answers every message for real.
 
 ## Access Control
 

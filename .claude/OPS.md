@@ -63,6 +63,20 @@ ALTER TABLE github_contributions OWNER TO gorkie;
 
 Not erased by "Your data", like `github_repos`/`github_trust`: it's an abuse ledger (erasing would reset a cap or a pause), and every row points at something already public on GitHub.
 
+## The `channel_echoes` table (2026-12-15)
+
+Parrot mode: a channel the owner switched to one fixed reply under every
+message, with no model turn (`apps/bot/src/lib/channel-echo.ts`, set with
+`/kyto parrot <text>`). One row per channel; applied from the pod as the app's
+role, which already owns every table:
+
+```sql
+CREATE TABLE IF NOT EXISTS channel_echoes (channel_id text PRIMARY KEY, reply text NOT NULL, set_by text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+```
+
+A deploy that lands BEFORE this SQL boots fine with parrot mode simply off
+(`loadChannelEchoes` never throws); it retries a minute after the next message.
+
 ## The `nps_surveys` / `nps_responses` tables (2026-10-29)
 
 Behind the NPS survey tools (TOOLS.md). Applied 2026-10-29 from the pod (no `psql` there: `bun` + the `postgres` client in `packages/db`), as the app's own role, which already owns every table — no `OWNER TO` needed:
