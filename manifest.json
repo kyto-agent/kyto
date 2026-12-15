@@ -1,0 +1,33 @@
+{
+  "display_information": {
+    "name": "ThreadParrot",
+    "description": "Replies to every message in the channels it is added to with :threadparrot:",
+    "background_color": "#1f8a70"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "ThreadParrot",
+      "always_online": true
+    }
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "chat:write",
+        "channels:history",
+        "groups:history"
+      ]
+    }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "bot_events": [
+        "message.channels",
+        "message.groups"
+      ]
+    },
+    "socket_mode_enabled": true,
+    "org_deploy_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

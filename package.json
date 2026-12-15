@@ -1,0 +1,14 @@
+{
+  "name": "threadparrot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Slack bot that replies to every message with :threadparrot:",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@slack/bolt": "^4.2.0"
+  }
+}
